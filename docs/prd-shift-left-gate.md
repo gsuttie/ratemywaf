@@ -1,10 +1,10 @@
 # PRD: RateMyWAF shift-left gate
 
-**Product:** RateMyWAF (Azure Front Door and Application Gateway WAF grading)
-**Feature:** grade WAF changes in the pull request, before they deploy
-**Status:** proposed, first increment in this pull request
-**Date:** 19 December 2026
-**Audience:** RateMyWAF maintainers and contributors; platform, security and change teams in large regulated organisations
+- **Product:** RateMyWAF (Azure Front Door and Application Gateway WAF grading)
+- **Feature:** grade WAF changes in the pull request, before they deploy
+- **Status:** proposed, first increment in this pull request
+- **Date:** 19 December 2026
+- **Audience:** RateMyWAF maintainers and contributors; platform, security and change teams in large regulated organisations
 
 ## 1. Summary
 
