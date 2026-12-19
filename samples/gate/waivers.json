@@ -1,0 +1,12 @@
+{
+  "waivers": [
+    {
+      "risk": "RMW009",
+      "resource": "wafcontoso",
+      "reason": "Internal tooling header allow-listed while the tool moves behind private link; replaced by an IP rule.",
+      "expires": "2027-02-26",
+      "approvedBy": "security-architecture",
+      "reference": "CHANGE-1234"
+    }
+  ]
+}

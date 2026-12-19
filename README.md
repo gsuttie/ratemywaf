@@ -72,6 +72,23 @@ Resources often have several diagnostic settings (for example security logs to o
 
 RateMyWAF never modifies a resource. The fix scripts it generates are PowerShell you review and run yourself.
 
+## In CI/CD: grade the change before it deploys
+
+`src/RateMyWaf.Cli` puts the same engine in a pipeline. `ratemywaf gate` reads an Azure what-if,
+grades every affected Front Door and Application Gateway before and after the change, checks the change
+itself for risks a grade can hide (an Allow rule on a header, a rule group override that disables the
+whole group, a domain dropped from a security policy), and fails the pull request when the WAF would be
+weakened. `ratemywaf scan` grades the live estate on a schedule as the backstop.
+
+```bash
+dotnet build src/RateMyWaf.Cli
+dotnet src/RateMyWaf.Cli/bin/Debug/net10.0/RateMyWaf.Cli.dll gate \
+  --snapshot samples/gate/estate.json --whatif samples/gate/whatif-allow-bypass.json
+```
+
+See [docs/ci-cd-gate.md](docs/ci-cd-gate.md) for the method, options, change risks, waivers and example
+pipelines, and [docs/prd-shift-left-gate.md](docs/prd-shift-left-gate.md) for the product requirements.
+
 ## Tests
 
 ```powershell
@@ -94,7 +111,15 @@ src/RateMyWaf/
     WafReportService     Summary and detailed-findings reports (docx + HTML preview)
     FixScriptService     PowerShell remediation scripts per product
     DemoDataService      The sample estate
+src/RateMyWaf.Cli/       Command line: scan, gate, demo, rules
+  Estate/                Recording and replaying what a scan reads; snapshots
+  WhatIf/                What-if JSON parsing
+  Gate/                  Change risks, waivers, the gate decision
+  Reporting/             Console, Markdown and JSON reports
 tests/RateMyWaf.Tests    xUnit + bUnit
+tests/RateMyWaf.Cli.Tests  Gate, change risks, snapshots, command line
+samples/gate/            Synthetic Contoso estate and what-if results
+samples/pipelines/       Example GitHub Actions and Azure Pipelines definitions
 ```
 
 ### Browser walkthrough

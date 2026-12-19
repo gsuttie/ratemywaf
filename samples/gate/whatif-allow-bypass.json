@@ -1,0 +1,258 @@
+{
+  "status": "Succeeded",
+  "error": null,
+  "changes": [
+    {
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Network/FrontDoorWebApplicationFirewallPolicies/wafcontoso",
+      "changeType": "Modify",
+      "before": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Network/FrontDoorWebApplicationFirewallPolicies/wafcontoso",
+        "name": "wafcontoso",
+        "type": "Microsoft.Network/FrontDoorWebApplicationFirewallPolicies",
+        "location": "Global",
+        "sku": {
+          "name": "Premium_AzureFrontDoor"
+        },
+        "properties": {
+          "policySettings": {
+            "enabledState": "Enabled",
+            "mode": "Prevention",
+            "requestBodyCheck": "Enabled",
+            "customBlockResponseStatusCode": 403
+          },
+          "customRules": {
+            "rules": [
+              {
+                "name": "RateLimitPerClient",
+                "enabledState": "Enabled",
+                "priority": 100,
+                "ruleType": "RateLimitRule",
+                "rateLimitDurationInMinutes": 1,
+                "rateLimitThreshold": 1000,
+                "matchConditions": [
+                  {
+                    "matchVariable": "RequestUri",
+                    "operator": "Any",
+                    "negateCondition": false,
+                    "matchValue": [],
+                    "transforms": []
+                  }
+                ],
+                "action": "Block"
+              },
+              {
+                "name": "BlockUnknownCountry",
+                "enabledState": "Enabled",
+                "priority": 200,
+                "ruleType": "MatchRule",
+                "matchConditions": [
+                  {
+                    "matchVariable": "SocketAddr",
+                    "operator": "GeoMatch",
+                    "negateCondition": false,
+                    "matchValue": [
+                      "ZZ"
+                    ],
+                    "transforms": []
+                  }
+                ],
+                "action": "Block"
+              }
+            ]
+          },
+          "managedRules": {
+            "managedRuleSets": [
+              {
+                "ruleSetType": "Microsoft_DefaultRuleSet",
+                "ruleSetVersion": "2.2",
+                "ruleSetAction": "Block",
+                "ruleGroupOverrides": [],
+                "exclusions": []
+              },
+              {
+                "ruleSetType": "Microsoft_BotManagerRuleSet",
+                "ruleSetVersion": "1.1",
+                "ruleGroupOverrides": [],
+                "exclusions": []
+              }
+            ]
+          },
+          "securityPolicyLinks": [
+            {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Cdn/profiles/fd-contoso/securityPolicies/sp-contoso"
+            }
+          ],
+          "frontendEndpointLinks": [],
+          "routingRuleLinks": [],
+          "provisioningState": "Succeeded",
+          "resourceState": "Enabled"
+        }
+      },
+      "after": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Network/FrontDoorWebApplicationFirewallPolicies/wafcontoso",
+        "name": "wafcontoso",
+        "type": "Microsoft.Network/FrontDoorWebApplicationFirewallPolicies",
+        "location": "Global",
+        "sku": {
+          "name": "Premium_AzureFrontDoor"
+        },
+        "properties": {
+          "policySettings": {
+            "enabledState": "Enabled",
+            "mode": "Prevention",
+            "requestBodyCheck": "Enabled",
+            "customBlockResponseStatusCode": 403
+          },
+          "customRules": {
+            "rules": [
+              {
+                "name": "RateLimitPerClient",
+                "enabledState": "Enabled",
+                "priority": 100,
+                "ruleType": "RateLimitRule",
+                "rateLimitDurationInMinutes": 1,
+                "rateLimitThreshold": 1000,
+                "matchConditions": [
+                  {
+                    "matchVariable": "RequestUri",
+                    "operator": "Any",
+                    "negateCondition": false,
+                    "matchValue": [],
+                    "transforms": []
+                  }
+                ],
+                "action": "Block"
+              },
+              {
+                "name": "BlockUnknownCountry",
+                "enabledState": "Enabled",
+                "priority": 200,
+                "ruleType": "MatchRule",
+                "matchConditions": [
+                  {
+                    "matchVariable": "SocketAddr",
+                    "operator": "GeoMatch",
+                    "negateCondition": false,
+                    "matchValue": [
+                      "ZZ"
+                    ],
+                    "transforms": []
+                  }
+                ],
+                "action": "Block"
+              },
+              {
+                "name": "AllowInternalTools",
+                "enabledState": "Enabled",
+                "priority": 50,
+                "ruleType": "MatchRule",
+                "matchConditions": [
+                  {
+                    "matchVariable": "RequestHeader",
+                    "selector": "x-internal-client",
+                    "operator": "Equal",
+                    "negateCondition": false,
+                    "matchValue": [
+                      "true"
+                    ],
+                    "transforms": [
+                      "Lowercase"
+                    ]
+                  }
+                ],
+                "action": "Allow"
+              }
+            ]
+          },
+          "managedRules": {
+            "managedRuleSets": [
+              {
+                "ruleSetType": "Microsoft_DefaultRuleSet",
+                "ruleSetVersion": "2.2",
+                "ruleSetAction": "Block",
+                "ruleGroupOverrides": [],
+                "exclusions": []
+              },
+              {
+                "ruleSetType": "Microsoft_BotManagerRuleSet",
+                "ruleSetVersion": "1.1",
+                "ruleGroupOverrides": [],
+                "exclusions": []
+              }
+            ]
+          }
+        }
+      },
+      "delta": [],
+      "unsupportedReason": null
+    },
+    {
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Cdn/profiles/fd-contoso/securityPolicies/sp-contoso",
+      "changeType": "NoChange",
+      "before": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Cdn/profiles/fd-contoso/securityPolicies/sp-contoso",
+        "name": "sp-contoso",
+        "type": "Microsoft.Cdn/profiles/securityPolicies",
+        "properties": {
+          "parameters": {
+            "type": "WebApplicationFirewall",
+            "wafPolicy": {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Network/FrontDoorWebApplicationFirewallPolicies/wafcontoso"
+            },
+            "associations": [
+              {
+                "domains": [
+                  {
+                    "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Cdn/profiles/fd-contoso/afdEndpoints/ep-contoso"
+                  },
+                  {
+                    "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Cdn/profiles/fd-contoso/customDomains/www-contoso-com"
+                  }
+                ],
+                "patternsToMatch": [
+                  "/*"
+                ]
+              }
+            ]
+          },
+          "provisioningState": "Succeeded",
+          "deploymentStatus": "NotStarted"
+        }
+      },
+      "after": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Cdn/profiles/fd-contoso/securityPolicies/sp-contoso",
+        "name": "sp-contoso",
+        "type": "Microsoft.Cdn/profiles/securityPolicies",
+        "properties": {
+          "parameters": {
+            "type": "WebApplicationFirewall",
+            "wafPolicy": {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Network/FrontDoorWebApplicationFirewallPolicies/wafcontoso"
+            },
+            "associations": [
+              {
+                "domains": [
+                  {
+                    "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Cdn/profiles/fd-contoso/afdEndpoints/ep-contoso"
+                  },
+                  {
+                    "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Cdn/profiles/fd-contoso/customDomains/www-contoso-com"
+                  }
+                ],
+                "patternsToMatch": [
+                  "/*"
+                ]
+              }
+            ]
+          },
+          "provisioningState": "Succeeded",
+          "deploymentStatus": "NotStarted"
+        }
+      },
+      "delta": [],
+      "unsupportedReason": null
+    }
+  ],
+  "potentialChanges": [],
+  "diagnostics": []
+}
