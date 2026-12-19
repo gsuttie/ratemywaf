@@ -1,0 +1,68 @@
+# Example only: an Azure Pipelines version of the RateMyWAF gate.
+#
+# For Azure Repos, run this pipeline as a build validation branch policy on the default branch so it
+# gates every pull request. For GitHub repositories, the pr trigger below does the same.
+#
+# The service connection waf-gate-ci uses workload identity federation and a CI identity with Reader
+# on the target resource group plus a custom role granting Microsoft.Resources/deployments/whatIf/action.
+# Check that connection setup did not also give it Contributor.
+#
+# Variables: subscriptionId, edgeResourceGroup, ratemywafCommit (a reviewed RateMyWAF commit SHA),
+# wafGateMode (report or block).
+
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - infra/edge/*
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: self
+
+  - task: UseDotNet@2
+    displayName: Install .NET 10 SDK
+    inputs:
+      packageType: sdk
+      version: 10.0.x
+
+  - bash: |
+      set -euo pipefail
+      git clone --quiet https://github.com/gsuttie/ratemywaf.git .ratemywaf
+      git -C .ratemywaf checkout --quiet "$(ratemywafCommit)"
+      dotnet build .ratemywaf/src/RateMyWaf.Cli -c Release -nologo -v q
+    displayName: Build RateMyWAF at a reviewed commit
+
+  - task: AzureCLI@2
+    displayName: Predict the change and grade it
+    continueOnError: ${{ eq(variables['wafGateMode'], 'report') }}
+    inputs:
+      azureSubscription: waf-gate-ci
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        set -euo pipefail
+        az account set --subscription "$(subscriptionId)"
+        az deployment group what-if \
+          --resource-group "$(edgeResourceGroup)" \
+          --parameters infra/edge/main.bicepparam \
+          --validation-level ProviderNoRbac \
+          --result-format FullResourcePayloads \
+          --no-pretty-print --output json > "$(Agent.TempDirectory)/whatif.json"
+
+        dotnet .ratemywaf/src/RateMyWaf.Cli/bin/Release/net10.0/RateMyWaf.Cli.dll gate \
+          --whatif "$(Agent.TempDirectory)/whatif.json" \
+          --min-grade B \
+          --waivers infra/edge/waf-waivers.json \
+          --markdown "$(Agent.TempDirectory)/waf-gate.md" \
+          --json "$(Agent.TempDirectory)/waf-gate.json"
+
+  - bash: echo "##vso[task.uploadsummary]$(Agent.TempDirectory)/waf-gate.md"
+    displayName: Attach the gate report to the run summary
+    condition: always()

@@ -1,0 +1,71 @@
+{
+  "status": "Succeeded",
+  "error": null,
+  "changes": [
+    {
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Cdn/profiles/fd-contoso/securityPolicies/sp-contoso",
+      "changeType": "Modify",
+      "before": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Cdn/profiles/fd-contoso/securityPolicies/sp-contoso",
+        "name": "sp-contoso",
+        "type": "Microsoft.Cdn/profiles/securityPolicies",
+        "properties": {
+          "parameters": {
+            "type": "WebApplicationFirewall",
+            "wafPolicy": {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Network/FrontDoorWebApplicationFirewallPolicies/wafcontoso"
+            },
+            "associations": [
+              {
+                "domains": [
+                  {
+                    "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Cdn/profiles/fd-contoso/afdEndpoints/ep-contoso"
+                  },
+                  {
+                    "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Cdn/profiles/fd-contoso/customDomains/www-contoso-com"
+                  }
+                ],
+                "patternsToMatch": [
+                  "/*"
+                ]
+              }
+            ]
+          },
+          "provisioningState": "Succeeded",
+          "deploymentStatus": "NotStarted"
+        }
+      },
+      "after": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Cdn/profiles/fd-contoso/securityPolicies/sp-contoso",
+        "name": "sp-contoso",
+        "type": "Microsoft.Cdn/profiles/securityPolicies",
+        "properties": {
+          "parameters": {
+            "type": "WebApplicationFirewall",
+            "wafPolicy": {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Network/FrontDoorWebApplicationFirewallPolicies/wafcontoso"
+            },
+            "associations": [
+              {
+                "domains": [
+                  {
+                    "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-edge/providers/Microsoft.Cdn/profiles/fd-contoso/afdEndpoints/ep-contoso"
+                  }
+                ],
+                "patternsToMatch": [
+                  "/*"
+                ]
+              }
+            ]
+          },
+          "provisioningState": "Succeeded",
+          "deploymentStatus": "NotStarted"
+        }
+      },
+      "delta": [],
+      "unsupportedReason": null
+    }
+  ],
+  "potentialChanges": [],
+  "diagnostics": []
+}

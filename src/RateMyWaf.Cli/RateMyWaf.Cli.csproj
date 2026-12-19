@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Headless command line for RateMyWAF, for CI/CD pipelines.
+    It reuses the app's discovery and rating engine unchanged, so a grade in a
+    pipeline is the same grade the web app shows for the same estate.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>RateMyWaf.Cli</RootNamespace>
+    <AssemblyName>RateMyWaf.Cli</AssemblyName>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>ratemywaf</ToolCommandName>
+    <PackageId>RateMyWaf.Cli</PackageId>
+    <Description>Grades Azure WAF configuration A to F and gates infrastructure-as-code changes before they deploy.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RateMyWaf\RateMyWaf.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="RateMyWaf.Cli.Tests" />
+  </ItemGroup>
+
+</Project>

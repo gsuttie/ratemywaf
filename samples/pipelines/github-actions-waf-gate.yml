@@ -1,0 +1,124 @@
+# Example only: copy to .github/workflows/ in the repository that holds your WAF infrastructure code.
+#
+# Two jobs:
+#   waf-gate   runs on every pull request that touches the edge templates. It predicts the change
+#              with what-if, grades the WAF before and after with RateMyWAF, and fails the check when
+#              the change would weaken the WAF. Make it a required status check on the default branch.
+#   waf-drift  runs on a schedule and grades the live estate, to catch changes made outside the pipeline.
+#
+# Identity: a CI identity with Reader on the target resource group plus a custom role that grants
+# Microsoft.Resources/deployments/whatIf/action. It can read and preview, never write. The deployment
+# job (not shown) uses a separate CD identity after approval.
+#
+# Repository variables used: AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_CI_CLIENT_ID,
+# EDGE_RESOURCE_GROUP, RATEMYWAF_REF (a reviewed RateMyWAF commit SHA), WAF_GATE_MODE (report or block).
+
+name: waf-gate
+
+on:
+  pull_request:
+    paths:
+      - 'infra/edge/**'
+  schedule:
+    - cron: '17 6 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: waf-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  waf-gate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Start in report mode for two to four weeks, then set WAF_GATE_MODE=block.
+    continue-on-error: ${{ vars.WAF_GATE_MODE == 'report' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Check out RateMyWAF at a reviewed commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: gsuttie/ratemywaf
+          ref: ${{ vars.RATEMYWAF_REF }}
+          path: .ratemywaf
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CI_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Predict the change (what-if)
+        shell: bash
+        env:
+          RG: ${{ vars.EDGE_RESOURCE_GROUP }}
+        run: |
+          set -euo pipefail
+          # --validation-level needs Azure CLI 2.76.0 or later; diagnostics need 2.75.0 or later.
+          az version --query '"azure-cli"' -o tsv
+          az deployment group what-if \
+            --resource-group "$RG" \
+            --parameters infra/edge/main.bicepparam \
+            --validation-level ProviderNoRbac \
+            --result-format FullResourcePayloads \
+            --no-pretty-print --output json > "$RUNNER_TEMP/whatif.json"
+
+      - name: Grade the change
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet build .ratemywaf/src/RateMyWaf.Cli -c Release -nologo -v q
+          # The report goes to the job summary, not a public pull request comment: what-if output can
+          # contain resource properties that should stay inside the organisation.
+          dotnet .ratemywaf/src/RateMyWaf.Cli/bin/Release/net10.0/RateMyWaf.Cli.dll gate \
+            --whatif "$RUNNER_TEMP/whatif.json" \
+            --min-grade B \
+            --waivers infra/edge/waf-waivers.json \
+            --markdown "$GITHUB_STEP_SUMMARY" \
+            --json "$RUNNER_TEMP/waf-gate.json"
+
+  waf-drift:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out RateMyWAF at a reviewed commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: gsuttie/ratemywaf
+          ref: ${{ vars.RATEMYWAF_REF }}
+          path: .ratemywaf
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CI_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Grade the live estate
+        shell: bash
+        env:
+          SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          set -euo pipefail
+          dotnet build .ratemywaf/src/RateMyWaf.Cli -c Release -nologo -v q
+          dotnet .ratemywaf/src/RateMyWaf.Cli/bin/Release/net10.0/RateMyWaf.Cli.dll scan \
+            --subscription "$SUBSCRIPTION" \
+            --min-grade B \
+            --markdown "$GITHUB_STEP_SUMMARY"
