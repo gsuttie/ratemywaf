@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\RateMyWaf\RateMyWaf.csproj" />
+    <ProjectReference Include="..\..\src\RateMyWaf.Core\RateMyWaf.Core.csproj" />
   </ItemGroup>
 
 </Project>

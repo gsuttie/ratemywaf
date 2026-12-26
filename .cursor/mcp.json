@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ratemywaf": {
+      "command": "dotnet",
+      "args": ["run", "--project", "src/RateMyWaf.Mcp", "--no-launch-profile"]
+    }
+  }
+}

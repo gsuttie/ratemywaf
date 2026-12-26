@@ -58,7 +58,8 @@ nunit-*.xml
 
 # IDE / tooling
 .vs/
-.vscode/
+.vscode/*
+!.vscode/mcp.json
 .idea/
 *.user
 *.suo

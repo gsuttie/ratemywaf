@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "ratemywaf": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": ["run", "--project", "${workspaceFolder}/src/RateMyWaf.Mcp", "--no-launch-profile"]
+    }
+  }
+}
