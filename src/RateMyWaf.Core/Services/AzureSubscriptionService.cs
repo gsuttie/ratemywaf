@@ -5,7 +5,7 @@ using RateMyWaf.Models;
 namespace RateMyWaf.Services;
 
 /// <summary>Enumerates the subscriptions and tenants visible to the current credential (az login).</summary>
-public sealed class AzureSubscriptionService
+public sealed class AzureSubscriptionService : IAzureSubscriptionCatalog
 {
     private readonly TokenCredential _credential;
     private readonly ILogger<AzureSubscriptionService> _logger;

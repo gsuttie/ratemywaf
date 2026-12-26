@@ -1,8 +1,11 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/RateMyWaf.Core/RateMyWaf.Core.csproj" />
     <Project Path="src/RateMyWaf/RateMyWaf.csproj" />
+    <Project Path="src/RateMyWaf.Mcp/RateMyWaf.Mcp.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/RateMyWaf.Tests/RateMyWaf.Tests.csproj" />
+    <Project Path="tests/RateMyWaf.Mcp.Tests/RateMyWaf.Mcp.Tests.csproj" />
   </Folder>
 </Solution>

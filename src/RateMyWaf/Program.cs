@@ -1,5 +1,4 @@
 using Azure.Core;
-using Azure.Identity;
 using Microsoft.AspNetCore.ResponseCompression;
 using RateMyWaf.Components;
 using RateMyWaf.Services;
@@ -19,12 +18,7 @@ builder.Services.AddResponseCompression(opts =>
 // Credential: Azure CLI (az login) by default; set Azure:Credential to "Default" for DefaultAzureCredential
 // (managed identity / environment / VS / CLI chain) when hosting the app somewhere other than a workstation.
 builder.Services.AddSingleton<TokenCredential>(sp =>
-{
-    var mode = builder.Configuration["Azure:Credential"] ?? "Cli";
-    return mode.Equals("Default", StringComparison.OrdinalIgnoreCase)
-        ? new DefaultAzureCredential(new DefaultAzureCredentialOptions { ExcludeInteractiveBrowserCredential = true })
-        : new AzureCliCredential();
-});
+    AzureCredentialFactory.Create(builder.Configuration["Azure:Credential"] ?? "Cli"));
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddSignalR(options =>

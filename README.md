@@ -72,29 +72,56 @@ Resources often have several diagnostic settings (for example security logs to o
 
 RateMyWAF never modifies a resource. The fix scripts it generates are PowerShell you review and run yourself.
 
+## MCP server and Agent Skill
+
+RateMyWAF also ships a strictly read-only MCP server and a bundled Agent Skill so Claude Code, Cursor, and VS Code can run the same audit.
+
+Prerequisites: .NET 10 SDK, `az login`, **Reader** on the subscriptions, and **Log Analytics Reader** for log analysis. No Azure access? Call the scan tool with `sampleData: true`.
+
+```bash
+# from a clone
+dotnet run --project src/RateMyWaf.Mcp
+
+# once the NuGet tool is published
+dnx RateMyWaf.Mcp
+```
+
+Copy-paste client setup (local `dotnet run` and published `dnx`) lives in [docs/mcp.md](docs/mcp.md), including `.cursor/mcp.json` and `.vscode/mcp.json`. Point your agent at [`skills/ratemywaf-audit/SKILL.md`](skills/ratemywaf-audit/SKILL.md).
+
+Example prompt to try immediately:
+
+> Scan the sample RateMyWAF estate (`sampleData: true`, `flow: both`), list the worst grades and hard caps, then analyse logs for `afd-contoso-prod`.
+
+The MCP server uses `AzureCliCredential` by default. Set `RATEMY_AZURE_CREDENTIAL=Default` to use `DefaultAzureCredential` (interactive browser sign-in disabled). Optional: `RATEMY_AZURE_TENANT_ID`. Logs go to stderr; stdout is MCP JSON-RPC only. The server never modifies Azure and does not generate PowerShell fix scripts.
+
 ## Tests
 
 ```powershell
 dotnet test
 ```
 
-The suite covers the rating engine (the Front Door cases are the reference cases and must keep producing identical scores), Application Gateway rating, JSON parsing of every Azure shape, findings, log classification, fix scripts, Word/HTML reports, the sample estate, and the Blazor components (bUnit).
+The suite covers the rating engine (the Front Door cases are the reference cases and must keep producing identical scores), Application Gateway rating, JSON parsing of every Azure shape, findings, log classification, fix scripts, Word/HTML reports, the sample estate, the Blazor components (bUnit), and the MCP tools (annotations, sample data, and safe error messages).
 
 ## Project layout
 
 ```
-src/RateMyWaf/
-  Components/Pages       Home, FrontDoorPage, AppGatewayPage
-  Components/Shared      (wizard), ScopeStep, GradesStep, LogsStep, modals, badges
+src/RateMyWaf.Core/      Shared engine used by the Blazor app and the MCP server
   Services/
     WafRatingService     The A–F engine (shared by both products)
     WafDiscoveryService  Resource Graph / ARM discovery, coverage, versions, diagnostics
     WafFindingsBuilder   Findings with remediation guidance
     WafLogAnalysisService  KQL queries, classification, changes vs previous period
+    DemoDataService      The sample estate
+src/RateMyWaf/           Blazor Server UI
+  Components/Pages       Home, FrontDoorPage, AppGatewayPage
+  Components/Shared      (wizard), ScopeStep, GradesStep, LogsStep, modals, badges
+  Services/
     WafReportService     Summary and detailed-findings reports (docx + HTML preview)
     FixScriptService     PowerShell remediation scripts per product
-    DemoDataService      The sample estate
+src/RateMyWaf.Mcp/       Read-only stdio MCP server (NuGet tool RateMyWaf.Mcp)
+skills/ratemywaf-audit/  Agent Skill for the WAF audit workflow
 tests/RateMyWaf.Tests    xUnit + bUnit
+tests/RateMyWaf.Mcp.Tests  MCP tool, annotation, and sample-data tests
 ```
 
 ### Browser walkthrough
