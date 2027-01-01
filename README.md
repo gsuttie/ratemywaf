@@ -107,3 +107,11 @@ cd tests/e2e; npm install; npx playwright install chromium; npm test
 ```
 
 Set `PW_EXE` to a Chromium executable to use an existing browser instead of the one Playwright downloads.
+
+## 🎥 Watch on YouTube
+
+[![Azure Application Gateway: hide server information](https://img.youtube.com/vi/ZtCP8UNg2qM/hqdefault.jpg)](https://www.youtube.com/watch?v=ZtCP8UNg2qM)
+
+This video covers hiding server information on Azure Application Gateway, related hardening for the same App Gateway and WAF estate that RateMyWAF grades.
+
+[![Subscribe on YouTube](https://img.shields.io/badge/YouTube-Subscribe-red?logo=youtube)](https://www.youtube.com/@GregorSuttie?sub_confirmation=1) New Azure and GitHub videos every week.
